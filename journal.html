@@ -1,0 +1,23 @@
+<style>
+#gate{max-width:540px;margin:24px auto;background:linear-gradient(145deg,#272342,#101526)}
+#gate input{display:block;margin:7px 0 15px;padding:12px;border:1px solid #6c6985;background:#0b0e18;color:white;border-radius:10px;font:inherit}
+#gate button{width:100%}#error{color:#ffbc9f;overflow-wrap:anywhere}
+#access{margin-top:18px}#audit{font-size:14px;color:#c3cae7}#history{overflow-wrap:anywhere}
+</style>
+<section id="gate">
+<small>Sound journal / 01</small>
+<h2 id="heading">Opening your journal…</h2>
+<p id="hint"></p>
+<form id="enter">
+<label>Passphrase<input type="password" required id="pass" autocomplete="off" minlength="12"></label>
+<label id="repeat">Repeat passphrase<input type="password" id="again" autocomplete="off"></label>
+<button id="go" class="primary">Unlock</button>
+</form>
+<p role="alert" id="error"></p>
+<details id="recover"><summary>Restore an encrypted journal</summary>
+<p class="note">Choose a backup, enter its original passphrase above, then unlock.</p>
+<input id="file" type="file" accept=".json,application/json" aria-label="Encrypted backup"></details>
+<p class="note">Stored only in this browser, which may treat each file separately. Keep a backup and your passphrase. Neither can be recovered here.</p>
+</section>
+<div hidden id="desk">
+<div id="access" class="row"><small>Journal open · Auto-lock after 5 min idle</small><button id="lock">Lock now</button></div>

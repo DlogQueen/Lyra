@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lyra • GENESIS Observatory</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f7f5ff;background:radial-gradient(ellipse at 78% 0,#24204b,transparent 48%),#090c19;font:16px/1.55 system-ui,sans-serif;min-height:100vh}
+main{max-width:1060px;margin:auto;padding:24px clamp(14px,4vw,48px) 50px}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,small,.label{font:12px/1.5 monospace;letter-spacing:1.4px;text-transform:uppercase;color:#90eee3}
+header{border-bottom:1px solid #ffffff26;padding-bottom:16px}h1{font:normal clamp(58px,9vw,104px)/1 Georgia;margin:26px 0 8px;letter-spacing:-3px}
+h2{font:normal 29px/1.15 Georgia;margin:8px 0 12px}p{margin:10px 0 18px;color:#c2c6dc;max-width:70ch}
+section{border:1px solid #ffffff20;background:#11162aed;border-radius:20px;padding:clamp(14px,2.4vw,26px);min-width:0}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin:16px 0}
+button,select{border-radius:12px;padding:12px 15px;background:#272c49;border:1px solid #ffffff1d;color:white;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#83e2db}button.primary{background:#93efdf;color:#101727;font-weight:650}
+button[aria-pressed=true]{background:#d4c2ff;color:#17102a}button:focus-visible,select:focus-visible{outline:3px solid #fdabde}
+#signal{width:100%;height:92px;display:block;margin:14px 0;background:#0b1021;border-radius:10px}
+output{color:#95eddf;font-variant-numeric:tabular-nums}
+input{width:100%;accent-color:#c3afff;min-height:27px}
+.bar{display:grid;align-items:center;grid-template-columns:30px 1fr 56px;gap:10px;font:15px/2 monospace}.bar div{height:9px;background:#282e48;border-radius:8px}.bar i{display:block;border-radius:8px;height:100%;background:#c1acff}.bar span{text-align:right}
+#result{font-size:18px;color:#9ceede;margin:12px 0}
+nav{justify-content:flex-start;margin-top:20px}#curve{width:100%;display:block;margin:8px auto}
+.note{font-size:14px;color:#b3bad2}hr{margin:20px 0;border:none;border-top:1px solid #ffffff25}summary{cursor:pointer;color:#d1bcff}strong{color:#f1efff}
+@media(max-width:730px){.grid{grid-template-columns:1fr}button,select{font-size:15px;padding:11px}header{font-size:10px}}
+</style>
+<main>
+<header><span>✦ &nbsp; Genesis / Observatory</span><span>G0 &nbsp; · &nbsp; Offline</span></header>
+<h1>Lyra</h1><small id="params"></small>
+<style>
+[hidden]{display:none!important} .switcher{display:flex;background:#101527;padding:5px;border-radius:16px;margin:18px 0}.switcher button{flex:1;border:none}.switcher button:not([aria-pressed=true]){background:transparent}
+#school{background:radial-gradient(ellipse at 52% 7%,#35245480,transparent 48%),#101426}
+#school h2{font-size:clamp(26px,4vw,40px);margin-top:4px}
+#school p{margin:6px 0 14px}#school fieldset{border:0;margin:0;padding:0}
+#school input[type=text]{min-width:0;flex:1;background:#090d1b;color:white;border-radius:12px;border:1px solid #514968;padding:13px;font:inherit}
+#school .pads{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:16px 0}
+.pads button{padding:14px 3px;min-width:0;background:linear-gradient(150deg,#29314c,#211c39);border-bottom:3px solid #9286bd}
+.pads span{display:block;font:12px monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 3px 0}
+.pads button[aria-pressed=true]{background:#98eee2;color:#0e1630;border-color:#4baa9c}
+#lyre{display:block;width:100%;height:85px;margin:0 auto}
+#reply{font:26px/1.25 Georgia;color:#adf7e9;overflow-wrap:anywhere}
+#school li{border-bottom:1px solid #ffffff17;padding:10px 0;color:#d3daef;overflow-wrap:anywhere}
+#school ol{padding-left:23px}#school label{display:flex;align-items:center;gap:6px}
+#school input[type=checkbox]{width:18px;min-height:18px;accent-color:#93efdf}
+#school button:disabled{opacity:.45}#school summary{padding:10px 0}
+#school .entry{display:flex;gap:8px;margin:10px 0}
+#school .entry button{flex-shrink:0}#school .lesson{max-width:680px;margin:auto}
+#school #status{font:13px/1.5 system-ui;color:#ffd7aa}
+@media(max-width:480px){#school .pads button{font-size:16px}#school .row{gap:7px}}
+</style>
+<div class="switcher"><button id="teachTab" aria-pressed="true">Teach Lyra</button><button id="labTab" aria-pressed="false">Observatory</button></div>
+<section id="school"><div class="lesson">
+<div class="row"><small>01 / Sound & meaning</small><label class="note"><input type="checkbox" id="speak"> Read aloud</label></div>
+<svg viewBox="0 0 600 110" id="lyre" aria-hidden="true"></svg>
+<h2>What should I call this sound?</h2>
+<p class="note">Give a note a name, like “rain” or “home”. Then ask Lyra to recognize it in a different order.</p>
+<div class="pads" id="pads"></div>
+<div class="row"><button id="hear">▶ Play note</button><button id="ask">Ask Lyra</button><button id="quiz">Surprise me</button></div>
+<hr>
+<small id="who">Lyra / Ready</small>
+<p aria-live="polite" id="reply">Pick a note and play it.</p>
+<p class="note" id="why"></p>
+<form id="nameIt" class="entry"><input id="word" type="text" placeholder="Name or correct this sound" required autocomplete="off" maxlength="48" aria-label="Sound name"><button class="primary">Teach</button></form>
+<div class="row"><button id="undo">Undo lesson</button><output id="count"></output></div>
+<p id="status" role="status"></p>
+<details><summary>Lesson history & backup</summary>
+<p class="note">Saved in this browser when available. Export before clearing data, changing devices or opening another copy. Only the lesson history travels in a backup.</p>
+<div class="row"><button id="save">Export lessons</button><button id="restore">Import lessons</button><input hidden type=file id="backup" accept=".json,application/json"></div>
+<ol id="log"></ol>
+</details>
+<details><summary>How Lyra learns here</summary>
+<p class="note">The same G0 network predicts one of four notes from two sounds and a switch query. Your most recent name for the predicted pitch supplies the answer. This is a memory lookup. Teaching changes the notebook, leaving the trained neural weights intact. The names apply throughout the Observatory. The voice is your device’s speech synthesizer. No microphone is used.</p>
+</details>
+</div></section>
+<div id="lab" hidden>
+<p>Two switches play different notes, or sometimes the same one. Let Lyra hear each switch once. Can she predict which note will play when you use one again?</p>
+<div class="grid">
+<section><small>01 &nbsp; / &nbsp; Listen</small><h2>The music box</h2>
+<div class="row"><label>Tap &nbsp;<select id="tap"></select></label><label>Turn &nbsp;<select id="turn"></select></label></div>
+<canvas id="signal" width="840" height="184" aria-label="Two input sound waves"></canvas>
+<div class="row"><button id="listen" class="primary">▶ Hear both</button><button id="new">New sounds</button></div>
+<p id="order" class="note"></p>
+<hr><strong>Which switch next?</strong>
+<nav><button id="q0">Tap</button><button id="q1">Turn</button><button id="swap">Reverse order</button></nav>
+<p id="context" class="note"></p>
+</section>
+<section><small>02 &nbsp; / &nbsp; Predict</small><h2 id="choice">Loading weights…</h2>
+<div id="bars"></div><p id="result" aria-live="polite"></p>
+<label class="row">Sampling temperature <output id="temp"></output><input id="t" type="range" min="0.2" max="3" step=".1" value="1"></label>
+<div class="row"><button id="sample">Draw a note</button><output id="draw"></output></div>
+<p class="note">Temperature changes the odds of each draw. The strongest prediction and the learned weights stay fixed.</p>
+</section></div>
+<section><div class="row"><small>03 &nbsp; / &nbsp; Developmental record</small><select aria-label="Recorded example" id="record"></select></div>
+<h2>Learning from replay</h2>
+<p id="metrics"></p>
+<svg id="curve" viewBox="0 0 640 172" role="img" aria-label="Held-out accuracy, no question and no audio over training"></svg>
+<div class="row note"><span style="color:#8df0dd">● Unseen pairs</span><span style="color:#d5afff">● Query hidden</span><span style="color:#ffaacb">● Audio muted</span></div>
+<label class="row">Training pass <output id="ep"></output><input type="range" id="epoch" min="0"></label>
+<p id="stats"></p><p class="note">Slide through recorded evaluation scores. Predictions above always use the final model. Each pass reuses the same 1,536 training episodes.</p>
+<details><summary>Inspect the current prediction</summary><p id="trace"></p><p>Each demonstration is 125 ms of audio paired with an action code. The model receives frequency magnitudes and three action codes. It never receives the correct note label as an input. The answer key comes from the simulated music box.</p>
+<p>This tests short-term sound and action associations. It does not establish speech comprehension, consciousness, or an understanding of causality. The dashboard runs locally. It does not record your microphone or train on your choices.</p></details></section>
+</div><p class="note">GENESIS &nbsp; / &nbsp; ByteMeDevStudio &nbsp; · &nbsp; Lesson 01</p>
+</main>
+<script>
+const D=/*DATA*/null;
+const $=id=>document.getElementById(id), names=['C4','E4','G4','C5'],hz=[261.63,329.63,392,523.25],verbs=['Tap','Turn'];
+function bytes(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer}
+const weights=D.model.map(s=>new Float32Array(bytes(s)));
+function spectrum(a){
+ const z=new Float64Array(256),v=Float64Array.from(a,(x,i)=>x*(.5-.5*Math.cos(2*Math.PI*i/511)));
+ for(let k=0;k<256;k++){
+ let c=Math.cos(2*Math.PI*k/512),s=Math.sin(2*Math.PI*k/512),u=1,w=0,m=0,n=0;
+ for(let i=0;i<512;i++){m+=u*v[i];n+=w*v[i];let tmp=u*c-w*s;w=w*c+u*s;u=tmp}
+ z[k]=Math.hypot(m,n)}
+ const norm=Math.hypot(...z)||1;return Array.from(z,x=>x/norm)
+}
+function infer(a,o,q){
+ let x=[...spectrum(a.slice(0,512)),...spectrum(a.slice(512)),1-o,o,o,1-o,1-q,q],active=[];
+ for(let layer=0;layer<3;layer++){
+ const W=weights[layer*2],y=Float64Array.from(weights[layer*2+1]);
+ for(let i=0;i<x.length;i++)for(let j=0;j<y.length;j++)y[j]+=x[i]*W[i*y.length+j];
+ x=Array.from(y,t=>layer===2?t:Math.max(0,t));if(layer<2)active.push(x.filter(t=>t>0).length)}
+ return {x,active}
+}
+function soft(x,t){let p=x.map(n=>Math.exp((n-Math.max(...x))/t)),sum=p.reduce((a,b)=>a+b);return p.map(a=>a/sum)}
+let pcm,o,q,pair,probs,ctx,selected;
+function audio(raw){
+ ctx??=new AudioContext();ctx.resume();
+ for(let i=0;i<raw.length/512;i++){
+ const src=ctx.createBufferSource(),buf=ctx.createBuffer(1,4096,32768),a=buf.getChannelData(0);
+ for(let j=0;j<a.length;j++){let k=j/8,b=Math.floor(k),f=k-b;a[j]=.38*((1-f)*raw[i*512+b]+f*raw[i*512+Math.min(511,b+1)])/32768*Math.min(1,j/100,(4095-j)/100)}
+ src.buffer=buf;src.connect(ctx.destination);src.start(ctx.currentTime+.05+.38*i)}
+}
+function tone(id){return Int16Array.from({length:512},(_,i)=>18500*Math.sin(2*Math.PI*hz[id]*i/4096))}
+function render(){
+ let g=$('signal').getContext('2d');g.clearRect(0,0,840,184);
+ for(let i=0;i<2;i++){g.beginPath();g.strokeStyle=i?'#d3acff':'#83ecd8';g.lineWidth=2;
+ for(let j=0;j<512;j++)g.lineTo(10+i*420+j*400/512,92+pcm[512*i+j]/360);g.stroke()}
+ $('tap').value=pair[0];$('turn').value=pair[1];$('order').textContent='Played in order — '+[o,1-o].map(k=>verbs[k]+' ('+names[pair[k]]+')').join(' → ');
+ for(let i=0;i<2;i++)$('q'+i).setAttribute('aria-pressed',q===i);
+ let {x,active}=infer(pcm,o,q),best=x.indexOf(Math.max(...x)),t=+$('t').value;
+ probs=soft(x,t);$('temp').textContent=t.toFixed(1);
+ $('choice').textContent=verbs[q]+' → '+names[best]+(label(best)?' · '+label(best):'');
+ $('bars').innerHTML=probs.map((v,i)=>'<div class="bar">'+names[i]+'<div><i style="width:'+v*100+'%;background:'+(i===best?'#8df0dd':'#c1acff')+'"></i></div><span>'+(100*v).toFixed(1)+'%</span></div>').join('');
+ $('result').textContent=(best===pair[q]?'Match':'Miss')+' · Actual note '+names[pair[q]];
+ $('context').textContent=((pair[0]+2)%4===pair[1]?'Held-out pairing':'Familiar pairing')+' · '+(selected?'recorded trial':'new waveform');
+ $('trace').textContent='Active hidden units '+active[0]+' / 768 and '+active[1]+' / 776. Raw scores in note order: '+x.map(v=>v.toFixed(3)).join(', ')+'.';
+ $('draw').textContent=''
+}
+function loadTrial(i){let r=D.records[i];selected=true;pcm=new Int16Array(bytes(r.pcm));o=r.order;q=r.query;pair=r.pair.slice();$('record').value=i;render()}
+function custom(){selected=false;$('record').value='';pair=[+$('tap').value,+$('turn').value];pcm=new Int16Array([...tone(pair[o]),...tone(pair[1-o])]);render()}
+function chart(){
+ let i=+$('epoch').value,h=D.history[i],end=D.history.length-1,pct=v=>(100*v).toFixed(1)+'%';
+ $('ep').textContent=i+' / '+end;
+ $('metrics').textContent='On 768 held-out trials, accuracy went from '+pct(D.history[0].novel.accuracy)+' to '+pct(D.history[end].novel.accuracy)+'. Random guessing averages 25%.';
+ $('stats').textContent='Pass '+i+' · Unseen '+pct(h.novel.accuracy)+' · Query hidden '+pct(h.noQuery.accuracy)+' · Muted '+pct(h.noAudio.accuracy);
+ let svg='';for(let n of [0,25,50,75,100]){let y=151-1.35*n;svg+='<path stroke="#333956" d="M48 '+y+'H630"/><text fill="#b9bfdb" font-size="14" x="2" y="'+(y+5)+'">'+n+'%</text>'}
+ ;['novel','noQuery','noAudio'].forEach((key,j)=>{svg+='<polyline fill="none" stroke-width="3" stroke="'+['#8df0dd','#d5afff','#ffaacb'][j]+'" points="'+D.history.map((v,k)=>[48+580*k/end,151-135*v[key].accuracy].join(',')).join(' ')+'"/>'});
+ $('curve').innerHTML=svg+'<path stroke="white" stroke-dasharray="4 5" d="M'+(48+580*i/end)+' 5v154"/>'
+}
+function boot(){
+ $('params').textContent=D.params.toLocaleString('en-US')+' weights & biases · Seed '+D.seed;
+ for(let id of ['tap','turn']){names.forEach((n,i)=>$(id).add(new Option(n,i)));$(id).onchange=custom}
+ $('record').add(new Option('Custom sounds',''));D.records.forEach((r,i)=>$('record').add(new Option('Trial '+(i+1),i)));
+ $('record').onchange=e=>e.target.value===''?custom():loadTrial(+e.target.value);
+ $('new').onclick=()=>{$('tap').value=Math.floor(Math.random()*4);$('turn').value=Math.floor(Math.random()*4);custom()};
+ $('q0').onclick=()=>{q=0;render()};$('q1').onclick=()=>{q=1;render()};
+ $('swap').onclick=()=>{o=1-o;pcm=new Int16Array([...pcm.slice(512),...pcm.slice(0,512)]);selected=false;$('record').value='';render()};
+ $('listen').onclick=()=>audio(pcm);$('sample').onclick=()=>{let r=Math.random(),i=0;while(i<3&&r>probs[i])r-=probs[i++];$('draw').textContent=names[i];audio(tone(i))};
+ $('t').oninput=render;$('epoch').max=$('epoch').value=D.history.length-1;$('epoch').value=D.history.length-1;$('epoch').oninput=chart;chart();
+ loadTrial(D.records.findIndex(r=>r.pair[0]===0&&r.pair[1]===2&&r.order===0))
+}
+const key='genesis.lyra.g0.137.lessons.v1';
+let lessons=[],selectedNote=0,persistent=true;
+function validate(data){
+ if(data?.version!==1||!Array.isArray(data.lessons)||data.lessons.length>50000)throw Error('Unrecognized record');
+ return data.lessons.map(({note,word,time})=>{
+ if(!Number.isInteger(note)||note<0||note>3||typeof word!=='string'||!word.trim()||word.length>48||!Number.isSafeInteger(time)||time<0||time>8640000000000000)throw Error('Invalid lesson');
+ return {note,word,time}})
+}
+function label(i){for(let j=lessons.length-1;j>=0;j--)if(lessons[j].note===i)return lessons[j].word;return ''}
+function snapshot(){return JSON.stringify({version:1,lessons})}
+function remember(){
+ try{localStorage.setItem(key,snapshot());persistent=true}catch{persistent=false}
+ notebook()
+}
+function notebook(){
+ $('count').textContent=lessons.length+' lessons · '+names.filter((v,i)=>label(i)).length+'/4 named';
+ $('status').textContent=persistent?'Saved on this device · Export for a backup':'Session only. Export your lessons before closing.';
+ $('undo').disabled=!lessons.length;
+ $('log').replaceChildren();
+ for(let item of lessons.slice(-50).reverse()){
+ let li=document.createElement('li');li.textContent=new Date(item.time).toLocaleString()+' · '+names[item.note]+' → '+item.word;$('log').append(li)}
+ for(let i=0;i<4;i++)$('tag'+i).textContent=label(i)||'Unnamed';
+ render()
+}
+function feedback(msg,detail='',speak=false){
+ $('reply').textContent=msg;$('why').textContent=detail;
+ if(speak&&$('speak').checked&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(msg))}
+}
+function playNote(i){try{audio(tone(i))}catch{$('status').textContent='Audio unavailable. Try a browser with Web Audio.'}}
+function pick(i){
+ selectedNote=i;$('word').value='';
+ for(let k=0;k<4;k++)$('pad'+k).setAttribute('aria-pressed',k===i)
+ $('lyre').innerHTML=Array.from({length:17},(_,k)=>{
+ const pts=Array.from({length:241},(_,j)=>[j*2.5,(55+Math.sin(j/240*Math.PI)**2*(45-k*.8)*Math.sin(j*.026*(i+3)+k*.24)).toFixed(2)].join(',')).join(' ');
+ return '<polyline points="'+pts+'" fill="none" stroke="hsl('+(166+k*9)+' 86% 78%)" opacity=".6"/>'}).join('');
+ feedback(names[i]+' selected.',label(i)?'Ask to recall its name or teach a correction.':'Type a name below to teach this note.')
+}
+function ask(){
+ const distract=(selectedNote+1+Math.floor(Math.random()*3))%4;
+ q=Math.floor(Math.random()*2);o=Math.floor(Math.random()*2);
+ pair=q?[distract,selectedNote]:[selectedNote,distract];
+ $('tap').value=pair[0];$('turn').value=pair[1];custom();
+ const scores=infer(pcm,o,q).x,idx=scores.indexOf(Math.max(...scores));
+ const word=label(idx);
+ feedback(word||'I have no name for '+names[idx]+' yet.',verbs[q]+' · G0 predicted '+names[idx]+' · Actual '+names[selectedNote]+'. '+(idx===selectedNote?'Pitch matched.':'Pitch missed. Teaching names the actual note.'),true)
+}
+function startSchool(){
+ for(let i=0;i<4;i++){
+ let b=document.createElement('button');b.id='pad'+i;b.textContent=names[i];let s=document.createElement('span');s.id='tag'+i;b.append(s);b.onclick=()=>{pick(i);playNote(i)};$('pads').append(b)}
+ try{let raw=localStorage.getItem(key);if(raw)lessons=validate(JSON.parse(raw));localStorage.setItem(key,snapshot())}catch{persistent=false}
+ notebook();pick(0);
+ $('hear').onclick=()=>playNote(selectedNote);$('ask').onclick=ask;
+ $('quiz').onclick=()=>{pick(Math.floor(Math.random()*4));playNote(selectedNote);ask()};
+ $('nameIt').onsubmit=e=>{e.preventDefault();const word=$('word').value.trim();if(!word)return;
+ if(lessons.length>=50000)return feedback('Notebook full. Export your lessons.');
+ lessons.push({note:selectedNote,word,time:Date.now()});remember();$('word').value='';feedback('I’ll call '+names[selectedNote]+' “'+word+'”.','Ask Lyra to try it with a second sound.',true)};
+ $('undo').onclick=()=>{lessons.pop();remember();pick(selectedNote)};
+ $('save').onclick=()=>{let a=document.createElement('a');a.download='Lyra-lessons.json';a.href=URL.createObjectURL(new Blob([snapshot()],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+ $('restore').onclick=()=>$('backup').click();
+ $('backup').onchange=async e=>{let f=e.target.files[0];if(!f)return;
+ try{if(f.size>20000000)throw Error();let restored=validate(JSON.parse(await f.text()));
+ if(!lessons.length||confirm('Replace the current notebook with '+restored.length+' lessons?')){lessons=restored;remember();pick(selectedNote)}}
+ catch{feedback('Could not open that backup.','Choose an exported Lyra lessons JSON file.')}e.target.value=''};
+ function tab(lab){$('lab').hidden=!lab;$('school').hidden=lab;$('teachTab').setAttribute('aria-pressed',!lab);$('labTab').setAttribute('aria-pressed',lab);render()}
+ $('labTab').onclick=()=>tab(true);$('teachTab').onclick=()=>tab(false)
+}
+boot();startSchool()
+</script></html>

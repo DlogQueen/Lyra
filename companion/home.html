@@ -1,0 +1,37 @@
+<style>
+#pulse{margin-top:14px;background:radial-gradient(ellipse at 100% 0,#36315d,transparent 60%),#101627}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:16px 0}
+.metrics div{background:#090e1b99;padding:12px 8px;border-radius:13px;text-align:center;font-size:13px;color:#c5cde2}
+.metrics b{display:block;color:#92eed7;font:normal 26px Georgia}
+#strip{display:flex;gap:4px;height:26px;align-items:center;margin-bottom:13px}
+#strip i{flex:1;border-radius:6px;background:#353958;height:9px}
+#strip .hit{height:24px;background:#87ebcf}#strip .miss{height:15px;background:#ffaf9c}
+#updates{padding:12px;border-left:3px solid #a99bff;background:#080c1f66;color:#f5edff}
+#events{font-size:14px;padding-left:20px;max-height:230px;overflow:auto}
+#pulse summary{padding:10px 0}#pulse input{width:auto}
+#pulse .row{justify-content:start}#pulse button{flex-grow:1}
+#pulse details{margin-top:6px;border-top:1px solid #ffffff20}
+</style>
+<section id="pulse">
+<small>G1 through G4 • Action &amp; feedback</small>
+<h2>Sound lab</h2>
+<label>Practice mode <select id="policy"><option value="g1">G1 · Reversal rule</option><option value="g2">G2 · Learn from rewards</option><option value="g3">G3 · Predict changes</option><option value="g4">G4 · Weigh evidence</option></select></label>
+<p class="note" id="modeInfo"></p>
+<div class="metrics"><div><b id="runs">0</b>Attempts</div><div><b id="rate">—</b>Last 20</div><div><b id="vocab">0/4</b>Named</div></div>
+<div id="strip" aria-hidden="true"></div>
+<p class="note">Recent attempts · Mint means a match. Peach means a miss.</p>
+<p id="updates" role="status" aria-live="polite">Ready to practice.</p>
+<div class="row"><button id="step">Try once</button><button class="primary" id="round">Practice 12</button></div>
+<p class="note">Lyra aims for a random target from two notes. Swap the switches and see how many tries it takes to adjust.</p>
+<div class="row"><button id="flip">Swap switches</button><button id="exportAll">Back up</button></div>
+<p id="wiring" class="note"></p>
+<details><summary>Updates &amp; reminders</summary>
+<p>Results appear here while the app is open. No background training or remote monitoring.</p>
+<label><input id="chime" type="checkbox"> Play a tone on completion</label>
+<p><label>Daily reminder <input id="clock" type="time" value="18:00"></label></p>
+<button id="calendar">Save calendar reminder</button>
+<p class="note">Import the downloaded file once in your calendar. Check its time and enable alerts there. This is a scheduled check-in, independent of Lyra’s activity.</p>
+</details>
+<details><summary>Recent activity</summary><ol id="events"></ol></details>
+<details><summary>How practice works</summary><p class="note">G0 predicts which switch plays the target. G1 remembers whether the last attempt worked and reverses the next choice after a miss. This simple rule can be fooled by a pitch error. G2 tries both actions for each predicted switch and updates their reward estimates from its own attempts. It ignores swap events. G3 uses the last 17 outcomes to infer whether the mapping usually repeats or alternates. It cannot see switch changes directly. G4 compares patterns up to eight turns apart over 48 recent trials. Weak evidence gives zero and falls back to sound. −1 favors the first action and +1 the second. These are practice outcomes from one source. The switches and lesson names are shared. Switching modes keeps all histories. The original weights stay fixed. Backups include attempts, switch changes and sound names.</p></details>
+</section>
