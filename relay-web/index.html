@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self' https://openrouter.ai; manifest-src 'self'; worker-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0b0e14">
+<meta name="description" content="Let two free AI models talk, debate or brainstorm. Listen and save the conversation.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Relay • Two-model conversations</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e14;--panel:#111621;--line:#293040;--dim:#a3aec3;--a:#65e8df;--b:#c0a1ff;--ink:#f5f6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}
+main,header{width:min(1110px,94%);margin:auto}
+header,.row,.controls,.brand,.label,.tools,.status{display:flex;align-items:center;gap:10px}
+header,.row,.tools{justify-content:space-between}
+header{padding:22px 0}.brand{font-size:25px;font-weight:680;letter-spacing:-1.1px}.brand svg{width:40px;height:32px}
+svg{vertical-align:middle;width:17px;height:17px;flex:none;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:1px solid var(--line);border-radius:10px;background:#1a2130;padding:9px 13px;font-size:14px;font-weight:580;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.4;min-height:40px}
+button:hover:not(:disabled){border-color:#78839b;filter:brightness(1.12)}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+[hidden]{display:none!important}
+.link{background:none;border:0;padding:3px;color:var(--dim);font-weight:500}
+a,.link:hover{color:var(--a)}
+.mono,.eyebrow,.status{font:600 11px/1.4 ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase}
+.eyebrow,.mono,small,.hint{color:var(--dim)}
+.eyebrow{display:block;margin-bottom:7px}
+.panel{border-radius:19px;background:var(--panel);border:1px solid var(--line);overflow:hidden;min-width:0}
+.stage{height:212px;position:relative;background:radial-gradient(ellipse 35% 130% at 19% 50%,#10343577,transparent),radial-gradient(ellipse 34% 130% at 81% 50%,#33245488,transparent),#0f131f;margin-bottom:18px}
+.stage:before{content:'';position:absolute;inset:0;background-image:radial-gradient(#8da0c825 1px,transparent 1px);background-size:16px 16px;mask-image:linear-gradient(0deg,transparent,#000 55%,transparent)}
+canvas{width:100%;height:77%;position:absolute;inset:0}
+.ident{position:absolute;width:38%;text-align:center;bottom:16px}
+.ident b{font-size:18px;letter-spacing:-.4px}.ident small{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;padding:0 8px}
+.a{color:var(--a)}.b{color:var(--b)}
+#iA{left:2%}#iB{right:2%}
+.status{position:absolute;left:50%;top:16%;transform:translate(-50%,-50%);color:#bcc6d9;gap:7px;white-space:nowrap}
+.status:before,.dot{content:'';display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;flex:none}
+#counter{position:absolute;left:50%;bottom:31px;transform:translateX(-50%);font-size:12px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(335px, .83fr) minmax(0,1.37fr);gap:18px}
+.setup{padding:22px 24px}
+h2,h3,p{margin:0}h2{font-size:19px;letter-spacing:-.5px;font-weight:630}h3{font-size:16px}
+.tag{font-size:11px;letter-spacing:.5px;font-weight:650;line-height:23px;color:var(--a);background:#13302f;padding:0 9px;border-radius:20px}
+label,.label{font-size:13px;font-weight:550;color:#d7deed}
+input,textarea,select{background:#0b1019;border:1px solid #30394a;border-radius:10px;width:100%;padding:10px 11px;min-width:0;font-size:14px;line-height:1.4;min-height:42px}
+textarea{resize:vertical;display:block;margin-top:6px}select{text-overflow:ellipsis;padding-right:6px}select:disabled,textarea:disabled,input:disabled{opacity:.7}
+input::placeholder,textarea::placeholder{color:#939db4}
+.hint,small{font-size:12px;line-height:1.5}
+.block{margin-top:16px}
+.pair{display:grid;grid-template-columns:55px 1fr;align-items:center;gap:9px;margin-top:8px}.pair label{display:flex;gap:7px;align-items:center}
+#refresh{min-height:28px;font-size:12px;color:var(--a)}
+.opts{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}.opts select{margin-top:6px}
+#key{margin-top:5px}#erase{padding:4px 10px;font-size:12px;min-height:32px}
+.primary{background:var(--a);border:none;color:#072024;font-size:15px;font-weight:680;min-height:46px;padding:10px 16px}
+#start{width:100%;margin-top:18px}
+.transcript{display:flex;flex-direction:column;min-height:390px}
+.tools{padding:14px 21px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tools .row{gap:13px}.tools button{font-size:13px}
+#voice[aria-pressed=true]{color:var(--a)}
+#feed{flex:1 1 0;height:0;min-height:270px;overflow-y:auto;scrollbar-color:#465067 transparent;padding:0 22px;overflow-wrap:anywhere}
+#empty{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:25px;text-align:center}
+#empty>svg{width:56px;height:56px;margin-bottom:4px}
+#empty p{color:var(--dim);max-width:290px;font-size:14px}
+#demo{margin-top:6px}
+#runbar{border-top:1px solid var(--line);padding:14px 18px}
+#runbar .row{flex-wrap:wrap}
+#activity{font-size:13px;color:var(--dim);overflow-wrap:anywhere;flex:1;min-width:110px}
+#stop{color:#ffb5b7}#pause{color:var(--a)}
+article{margin:20px 0;display:grid;grid-template-columns:31px 1fr;gap:12px}
+article i{font-style:normal;display:grid;place-items:center;background:color-mix(in srgb,currentColor 12%,transparent);width:31px;height:31px;border-radius:50%;font-weight:650;font-size:14px}
+article b{line-height:30px;font-size:14px}article small{margin-left:12px;font-size:11px}
+article p{color:#e4e9f4;line-height:1.63;white-space:pre-wrap}
+#subject{padding:12px 21px;background:#0e131d;overflow:auto;max-height:100px;font-size:14px;overflow-wrap:anywhere;color:#d0d8e9}
+#subject .eyebrow{margin-bottom:4px}
+#alert,#issue{color:#ffc7a1;font-size:13px;margin-top:8px;overflow-wrap:anywhere}
+footer{text-align:center;font-size:12px;color:#929db1;padding:18px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:25px;width:min(92%,510px)}
+dialog::backdrop{background:#03050abf}dialog p{margin:12px 0;color:#d3daea;font-size:14px}
+progress{display:block;border:none;width:100%;height:3px;accent-color:var(--a)}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--a)}
+@media(max-width:780px){
+ main,header{width:min(94%,600px)}header{padding:11px 0}.brand{font-size:22px}
+ .stage{height:166px;margin-bottom:12px}.ident{bottom:11px;width:39%}.ident b{font-size:16px}.ident small{font-size:11px}
+ .grid{display:flex;flex-direction:column;gap:12px}.setup{padding:17px}
+ .transcript{min-height:330px}.tools{padding:10px 15px}.tools .row{gap:9px}
+ .reading .transcript{order:-1;height:clamp(365px,calc(100dvh - 243px),720px)}
+ .reading header{display:none}.reading .stage{margin-top:9px}
+ #counter{font-size:10px;bottom:28px}.status{font-size:10px;top:15%}
+ input,textarea,select{font-size:16px}.block{margin-top:12px}#feed{padding:0 14px}article{gap:9px}
+ #runbar{padding:11px 12px}#runbar button{padding:8px 11px}
+}
+@media(max-width:390px){.tools h2{font-size:16px}.tools button{font-size:12px}.tools .row{gap:7px}.tools{gap:3px}.status{letter-spacing:0}#counter{letter-spacing:0}}
+#install{min-height:33px;font-size:13px;color:var(--a);padding:5px 12px}
+@media(display-mode:standalone){#install{display:none}}
+@media(max-width:360px){#help svg{display:none}.setup{padding:13px}.row{gap:6px}#help{font-size:13px}}
+main{padding-bottom:env(safe-area-inset-bottom)}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 44 32" aria-hidden="true"><path d="M25 8l-5-3a11 11 0 1 0 2 17L34 10" stroke="#65e8df" stroke-width="4"/><path d="M19 24l5 3a11 11 0 1 0-2-17L10 22" stroke="#c0a1ff" stroke-width="4"/></svg>Relay</div>
+<div class="row"><button id="install">Install</button><button class="link" id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3v.2"/></svg>How it works</button></div>
+</header>
+<main>
+<section class="panel stage" aria-label="Speakers">
+<canvas aria-hidden="true"></canvas>
+<div class="status" id="status">Standby</div>
+<div class="ident" id="iA"><b class="a">Lyra</b><small id="modelA">First speaker</small></div>
+<div class="ident" id="iB"><b class="b">Atlas</b><small id="modelB">Second speaker</small></div>
+<div class="mono" id="counter">0 / 10 turns</div>
+</section>
+<div class="grid">
+<section class="panel setup">
+<div class="row"><h2>Conversation setup</h2><span class="tag">FREE ONLY</span></div>
+<div class="block">
+<div class="row"><label for="key">OpenRouter API key</label><div class="row"><button class="link hint" style="min-height:24px;font-size:12px;color:var(--a)" id="importkey">Load .txt</button><input type="file" accept=".txt,text/plain" hidden id="keyfile"><a class="hint" href="https://openrouter.ai/keys" rel="noopener noreferrer" target="_blank">Get a key ↗</a></div></div>
+<div class="row"><input type="password" id="key" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sk-or-…" maxlength="300"><button type="button" id="erase" hidden>Forget</button></div>
+</div>
+<div class="block">
+<div class="row"><span class="label">Model pair</span><button class="link" id="refresh"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 15-2l1 2m0-6v6h-6M20 14a8 8 0 0 1-15 2l-1-2m0 6v-6h6"/></svg><span id="loadText">Find free models</span></button></div>
+<div class="pair"><label for="A" class="a"><i class="dot"></i>Lyra</label><select id="A"><option value="">Auto-pick on start</option></select>
+<label for="B" class="b"><i class="dot"></i>Atlas</label><select id="B"><option value="">Auto-pick on start</option></select></div>
+</div>
+<div class="block">
+<div class="row"><label for="topic">Opening topic</label><button class="link hint" style="min-height:22px;font-size:12px" id="random">Another idea ↻</button></div>
+<textarea id="topic" maxlength="1200" rows="3" placeholder="Leave blank to let Lyra pick a topic">Can you invent a game for two players with only a coin and a piece of paper?</textarea>
+</div>
+<div class="opts block">
+<label>Conversation style<select id="mode"><option>Open chat</option><option>Builder &amp; critic</option><option>Debate</option><option>Brainstorm</option></select></label>
+<label>Total turns<select id="limit"><option>4</option><option>6</option><option selected>10</option><option>16</option><option>24</option><option>40</option></select></label>
+</div>
+<div id="alert" role="alert" hidden></div>
+<button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor"/></svg><span id="startText">Start conversation</span></button>
+<p class="hint" style="margin-top:10px">Keep this tab open. Your topic and replies go to OpenRouter and its model providers. Relay keeps your key in this tab only.</p>
+</section>
+<section class="panel transcript">
+<div class="tools"><h2>Conversation</h2>
+<div class="row">
+<button id="voice" class="link" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg><span id="voiceText">Voice off</span></button>
+<button class="link" id="save" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Save</button></div></div>
+<div id="empty">
+<svg viewBox="0 0 56 56"><path d="M35 29a16 16 0 1 0-28 1L4 40l11-4q6 2 11-1" stroke="#65e8df"/><path d="M50 43a14 14 0 1 0-8 6l10 3z" fill="#111621" stroke="#c0a1ff"/><path d="M12 21h1m5 0h1m5 0h1" stroke="#65e8df" stroke-width="3"/><path d="M30 36h1m5 0h1m5 0h1" stroke="#c0a1ff" stroke-width="3"/></svg>
+<h3>Two models, one topic</h3><p>Lyra opens the conversation. Atlas replies. They take turns until you stop them or they reach the limit.</p>
+<button id="demo">Play a sample</button><small>Scripted preview · No key needed</small>
+</div>
+<div id="subject" hidden><span id="kind" class="eyebrow"></span><span id="seed"></span></div>
+<div id="feed" role="log" tabindex="0" aria-label="Conversation turns" hidden></div>
+<progress id="progress" value="0" max="10" hidden></progress>
+<div id="runbar" hidden>
+<div class="row"><span id="activity" aria-live="polite"></span>
+<div class="controls"><button id="pause">Pause</button><button id="stop">Stop</button><button id="retry" hidden>Retry turn</button><button id="reset" hidden>New chat</button></div></div>
+<div id="issue" role="alert" hidden></div>
+</div>
+</section>
+</div>
+<footer>Relay &nbsp; / &nbsp; ByteMe Application Development Studio</footer>
+</main>
+<dialog id="howInstall">
+<div class="row"><h2>Install Relay</h2><button id="closeInstall">Close</button></div>
+<p>On Android, open this link in Chrome. Tap the three dots, choose <b>Add to Home screen</b>, then <b>Install</b> if offered.</p>
+<p>On iPhone, open it in Safari and choose <b>Share → Add to Home Screen</b>.</p>
+<p>Live replies require internet access. Keep Relay open while the models are talking.</p>
+</dialog>
+<dialog id="guide">
+<div class="row"><h2>How it works</h2><button id="close">Close</button></div>
+<p><b>1. Choose two models.</b> Use Load .txt to read a key file locally, or paste a key from <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">OpenRouter</a>. Find free models to select a pair, or let Start pick two. Each request specifies a single free variant and sets price caps to zero.</p>
+<p><b>2. Give them a starting point.</b> Leave the topic blank for a surprise. In Builder &amp; critic mode, Lyra proposes ideas and Atlas looks for weaknesses.</p>
+<p><b>3. Let them talk.</b> Each reply counts as one turn. Both models get the topic and up to 11 recent replies. Pause waits for the current turn. Stop cancels the browser request. A submitted request may still count toward your quota.</p>
+<p><b>Listen or save.</b> Voice uses speech synthesis if supported. Your device may use a network service for speech. Save downloads a plain text transcript without the key. Save before reloading or starting over.</p>
+<p>Keep private information out of your topic. Free models have usage limits and can be busy. If your phone suspends this tab, the conversation may pause.</p>
+</dialog>
+<script src="./relay.js"></script>
+</body>
+</html>

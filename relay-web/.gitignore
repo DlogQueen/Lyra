@@ -1,0 +1,7 @@
+.env*
+*.txt
+*.key
+*.pem
+*.bundle
+*.zip
+__pycache__/
