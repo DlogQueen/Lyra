@@ -1,5 +1,8 @@
 # GENESIS · Lyra
 
+**Research codename: UNDERTOW**  
+*Written in Blood. Flowing Like Water.*
+
 **Lesson 01 — The music box**  
 DlogQueen · ByteMeDevStudio
 
@@ -45,7 +48,28 @@ Four ordered pitch pairs are held out throughout training. Using zero-based indi
 | 42 | 98.3% | 49.0% | 25.0% |
 | 7 | 98.3% | 53.1% | 25.0% |
 
-See results.json for the measurements. The task has only 16 possible mappings and four known pitches. Evaluation is monitored across passes. These are exploratory results. Accuracy measures short-context association under this simulator. It cannot establish causal reasoning, language ability, subjective experience or self-awareness. A simple lookup rule with pitch detection can also solve this task. Next, compare against that rule and add matched externally triggered sounds before drawing conclusions about agency.
+See results.json for the measurements. The task has only 16 possible mappings and four known pitches. Evaluation is monitored across passes. These are exploratory results. Accuracy measures short-context association under this simulator. It cannot establish causal reasoning, language ability, subjective experience or self-awareness. A simple lookup rule with pitch detection can also solve this task. The new UNDERTOW control below directly tests that comparator. Matched externally triggered sounds remain the next experiment before drawing conclusions about agency.
+
+## UNDERTOW — deterministic comparator (2026-12-29)
+
+The no-training comparator reads the same 518-feature input as the network. It estimates each pitch from the dominant spectral bin and uses the action identifiers to select the queried demonstration. It uses neither labels nor simulator metadata for prediction.
+
+| Seed | Lyra G0 (recorded) | Deterministic comparator (retested) | Comparator query hidden | Comparator audio muted |
+| --- | ---: | ---: | ---: | ---: |
+| 137 | 98.83% | 100% (768/768) | 50% | 25% |
+| 42 | 98.31% | 100% (768/768) | 50% | 25% |
+| 7 | 98.31% | 100% (768/768) | 50% | 25% |
+
+The comparator was run with NumPy 2.3.5 against the original simulator; its three unit tests passed (including demonstration order invariance). Neural results are taken from the existing `results.json`, not rerun in this update. The comparator's missing-query policy selects the first demonstration; the missing-audio policy returns the first pitch class. Those are explicit fallback policies, not learned behavior.
+
+```sh
+python baseline.py
+python -m unittest -v test_baseline
+```
+
+See `baseline_results.json` for the new measurements. The deterministic control outperforms the reported neural results on this limited synthetic task. This does not invalidate the trained association, but it removes any justification for claiming the neural method is necessary or superior here. Novel evidence requires harder tasks and matched causal controls.
+
+The proposed [Hugging Face model card](huggingface/README.md) is staged in this source repository separately from any released weights.
 
 ## Inspect the record
 
